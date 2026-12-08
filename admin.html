@@ -57,6 +57,7 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
 <header class="top"><div class="wrap nav"><a class="logo" href="index.html"><img src="logo.png" alt="" width="44" height="44"><span>Admin</span></a>
  <div style="display:flex;gap:10px;align-items:center"><span class="badge-demo" id="demoB" hidden>Mode demo</span><span id="who" style="font-size:.85rem;color:var(--muted)"></span><button class="btn ghost sm" id="out">Keluar</button></div></div></header>
 <main class="wrap" style="padding-bottom:60px">
+ <div class="notice" id="demoN" hidden style="margin-top:22px"></div>
  <div class="tabs" id="tabs"><button class="tab on" data-t="reg">Pendaftaran</button><button class="tab" data-t="cal">Kalender Ketersediaan</button></div>
 <div id="tabReg"><h1 style="font-size:2rem;margin-top:26px">Data Pendaftaran</h1>
  <div class="stats"><div class="stat"><small>Total</small><b id="s0">0</b></div><div class="stat"><small>Dalam Negeri</small><b id="s1">0</b></div><div class="stat"><small>Luar Negeri</small><b id="s2">0</b></div><div class="stat"><small>Hari ini</small><b id="s3">0</b></div></div>
@@ -92,8 +93,10 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
 <script>
 (function(){
 const PS=window.PS_CONFIG,CFG=window.FORM_CONFIG,$=id=>document.getElementById(id);
-const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(PS.SUPABASE_URL||'')&&!/YOUR/i.test(PS.SUPABASE_ANON_KEY||'');
-const sb=(configured&&window.supabase)?window.supabase.createClient(PS.SUPABASE_URL,PS.SUPABASE_ANON_KEY):null;
+const cfg=(()=>{const cl=v=>String(v||'').trim().replace(/^['"]+|['"]+$/g,'');const u0=cl(PS.SUPABASE_URL),k=cl(PS.SUPABASE_ANON_KEY);const m=u0.match(/^(https:\/\/[a-z0-9-]+\.supabase\.(?:co|in))(?:\/.*)?$/i);const kOk=k.length>30&&!/^YOUR-/i.test(k)&&!/\s/.test(k);
+ const ph=/YOUR-PROJECT/i.test(u0);return{url:(m&&!ph)?m[1].toLowerCase():'',key:k,ok:!!m&&!ph&&kOk,why:(!m||ph)?((!u0||ph)?'Project URL di supabase-config.js belum diisi.':'Project URL tidak valid (harus seperti https://abcdxyz.supabase.co).'):(!kOk?'Anon key di supabase-config.js belum diisi atau tidak valid.':'')}})();
+const configured=cfg.ok;
+const sb=(configured&&window.supabase)?window.supabase.createClient(cfg.url,cfg.key):null;
 const demo=!configured;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=[['created_at','Tanggal'],['full_name','Nama Lengkap'],['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Email'],['domicile','Domisili'],['rental_destination','Tujuan Sewa']];
@@ -111,13 +114,13 @@ function buildCols(){const ok=k=>!BASE.some(b=>b[0]===k)&&!HID.has(k)&&QT[k]!=='
 async function boot(){
  if(demo){showApp('demo');return}
  const {data}=await sb.auth.getSession();if(data.session)await enter(data.session);else $('loginV').hidden=false}
-async function enter(session){const {data,error}=await sb.rpc('is_admin');if(error||data!==true){await sb.auth.signOut();$('appV').hidden=true;$('loginV').hidden=false;$('lerr').textContent='Akun ini tidak punya akses admin.';return}
+async function enter(session){const {data,error}=await sb.rpc('is_admin');if(error||data!==true){await sb.auth.signOut();$('appV').hidden=true;$('loginV').hidden=false;$('lerr').textContent=error?('Gagal memeriksa akses admin: '+error.message+' (sudah menjalankan setup.sql di Supabase?)'):'Akun ini bukan admin. Pastikan emailnya ada di tabel admins (lihat setup.sql).';return}
  $('who').textContent=session.user.email;showApp()}
-function showApp(m){$('loginV').hidden=true;$('appV').hidden=false;if(m==='demo'){$('demoB').hidden=false;$('demoBar').hidden=false;$('out').hidden=true}load()}
+function showApp(m){$('loginV').hidden=true;$('appV').hidden=false;if(m==='demo'){$('demoB').hidden=false;$('demoBar').hidden=false;$('out').hidden=true;const n=$('demoN');n.hidden=false;n.innerHTML='<b>🧪 Mode demo: belum terhubung ke Supabase.</b> '+esc(cfg.why||'')+' Pendaftaran yang dikirim di mode demo hanya tersimpan di browser orang yang mengirim, jadi tidak muncul di halaman ini. Isi <code>supabase-config.js</code> dengan Project URL dan anon key, lalu muat ulang.'}load()}
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
  if(!sb){$('lerr').textContent='Library Supabase belum termuat.';$('lbtn').disabled=false;return}
  const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;
- if(error){$('lerr').textContent='Email atau password salah.';return}await enter(data.session)});
+ if(error){$('lerr').textContent=/invalid login/i.test(error.message)?'Email atau password salah.':'Gagal masuk: '+error.message;return}await enter(data.session)});
 $('out').onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
 async function load(){
  if(demo){rows=JSON.parse(localStorage.getItem('ps_demo_regs')||'[]')}
