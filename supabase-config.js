@@ -8,7 +8,7 @@
    ============================================================ */
 window.PS_CONFIG = {
   SUPABASE_URL: 'https://mhdodwnasgjrqebtkbas.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_-ybOw7mUd4WxLw1qCAy2-Q_qwVQ_9cM',
+  SUPABASE_ANON_KEY: 'sb_publishable_VNACXKGpgCnv5ge1Djf7cA__Mu8210T',
   WHATSAPP: '6282371280010',      // used for the "confirm via WhatsApp" button
   INSTAGRAM: 'pocket_story7'
 };
