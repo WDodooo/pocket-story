@@ -98,7 +98,7 @@ const demo=!configured;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=[['created_at','Tanggal'],['full_name','Nama Lengkap'],['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Email'],['domicile','Domisili'],['rental_destination','Tujuan Sewa']];
 const DEST={domestic:'Dalam Negeri',international:'Luar Negeri'},PER=15;
-const QL={},QT={},HID=new Set(['tnc_version']),AGR=[],META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){QL[q.key]=q.startLabel;QT[q.key]='date';QL[q.endKey]=q.endLabel;QT[q.endKey]='date';return}QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree)AGR.push(q.key)}));
+const QL={},QT={},HID=new Set(['tnc_version']),AGR=[],META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){QL[q.key]=q.startLabel;QT[q.key]='date';QL[q.endKey]=q.endLabel;QT[q.endKey]='date';if(q.durationKey){QL[q.durationKey]=q.durationLabel||'Durasi Sewa';QT[q.durationKey]='text'}return}QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree)AGR.push(q.key)}));
 const fmtD=v=>new Date(v+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 let rows=[],flt=[],cols=BASE,page=1;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)}
