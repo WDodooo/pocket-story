@@ -42,6 +42,17 @@
 .pricetbl{width:100%;border-collapse:collapse;font-size:.93rem}.pricetbl td{padding:9px 4px;border-bottom:1px dashed var(--line)}.pricetbl td:last-child{text-align:right;font-weight:700;color:var(--teal2)}.pnote{margin-top:10px!important;color:var(--muted)}
 .terms{max-height:340px;overflow:auto;background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px 20px;font-size:.88rem;line-height:1.65;transition:.3s}.terms.read{border-color:var(--teal);box-shadow:0 0 0 4px rgba(14,156,140,.12)}.terms ol{margin:0;padding-left:20px}.terms li{margin-bottom:10px}.terms .warn{margin-top:16px;padding:14px 16px;border-radius:14px;background:#fff3cf;border:1px dashed #d9b64a}
 .chkline{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;font-size:.9rem;transition:.2s}.chkline input{margin-top:3px;width:18px;height:18px;accent-color:var(--teal);flex:none}.chkline:has(input:checked){border-color:var(--teal);background:var(--soft)}.chkline.dis{opacity:.5;cursor:not-allowed}
+.cal{background:#fff;border:2px solid var(--line);border-radius:22px;padding:16px;outline:none}.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.calh b{font-family:Fraunces,serif;font-size:1.15rem;text-transform:capitalize}
+.calh button{width:40px;height:40px;border-radius:50%;border:1.6px solid var(--line);background:#fff;font-size:1.2rem;cursor:pointer;color:var(--teal2);transition:.2s}.calh button:hover:not(:disabled){background:var(--soft)}.calh button:disabled{opacity:.3;cursor:default}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.calw span{text-align:center;font-size:.72rem;font-weight:600;color:var(--muted);padding:4px 0}
+.cd{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:#f1faf7;font:600 .92rem Inter;color:var(--ink);cursor:pointer;transition:.15s;padding:0}.cd.empty{visibility:hidden}
+.cd:hover:not(:disabled){background:var(--soft);transform:scale(1.1)}.cd:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+.cd.x{background:repeating-linear-gradient(135deg,#fde8ec,#fde8ec 4px,#fbd3db 4px,#fbd3db 8px);color:#b04a5e;text-decoration:line-through;cursor:not-allowed}
+.cd.p{background:transparent;color:#b9c7c4;cursor:default}.cd.r{background:var(--soft);border-radius:5px}.cd.s{background:var(--teal);color:#fff;box-shadow:0 5px 12px rgba(14,156,140,.38);border-radius:12px;animation:cpop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cpop{from{transform:scale(.7)}}.cd.t::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--teal)}.cd.s.t::after{background:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--muted)}.legend i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
+.drsum{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.drsum div{background:var(--cream2);border-radius:14px;padding:10px 14px}.drsum small{display:block;color:var(--muted);font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}.drsum b{font-size:.98rem}
+.avnote{font-size:.8rem;margin:8px 0 0;color:#9a6b00}
 .done{text-align:center;padding:48px 30px}.done .ok{width:92px;height:92px;border-radius:50%;background:var(--teal);margin:0 auto 22px;display:grid;place-items:center;animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
 .done .ok svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .5s .35s forwards}
 @keyframes pop{from{transform:scale(0)}}@keyframes dr{to{stroke-dashoffset:0}}
@@ -83,6 +94,29 @@ $('y').textContent=new Date().getFullYear();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayJ=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});const fmtDate=v=>v?new Date(v+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'—';
 const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+const QM={};CFG.chapters.forEach(c=>c.questions.forEach(q=>QM[q.key]=q));
+const addDays=(iso,n)=>{const d=new Date(iso+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+let blocked=new Set(),bState='loading';const calView={};
+async function loadBlocked(){try{if(sb){const {data,error}=await sb.from('blocked_dates').select('day').gte('day',todayJ()).limit(3000);if(error)throw error;blocked=new Set((data||[]).map(r=>r.day))}else{blocked=new Set(Object.keys(JSON.parse(localStorage.getItem('ps_demo_blocked')||'{}')))}bState='ok'}catch(e){console.error(e);bState='fail'}renderCals()}
+function rangeBlocked(a,b){let d=a,n=0;while(d<=b&&n++<800){if(blocked.has(d))return true;d=addDays(d,1)}return false}
+function renderCals(){document.querySelectorAll('.cal[data-cal]').forEach(renderCal)}
+function renderCal(el){const k=el.dataset.cal,q=QM[k];const v=calView[k]||(calView[k]=(()=>{const t=todayJ().split('-');return{y:+t[0],m:+t[1]-1}})());
+ const today=todayJ(),maxD=addDays(today,365),s=state[k],e=state[q.endKey];
+ const first=new Date(Date.UTC(v.y,v.m,1)),off=(first.getUTCDay()+6)%7,dim=new Date(Date.UTC(v.y,v.m+1,0)).getUTCDate();
+ const title=first.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});const t0=today.split('-'),minM=+t0[0]*12+ +t0[1]-1,curM=v.y*12+v.m;
+ let h=`<div class="calh"><button type="button" data-nav="-1" aria-label="Bulan sebelumnya"${curM<=minM?' disabled':''}>‹</button><b>${title}</b><button type="button" data-nav="1" aria-label="Bulan berikutnya"${curM>=minM+12?' disabled':''}>›</button></div><div class="calw">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<span>${x}</span>`).join('')}</div><div class="calg">`;
+ for(let i=0;i<off;i++)h+='<span class="cd empty"></span>';
+ for(let d=1;d<=dim;d++){const iso=`${v.y}-${String(v.m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;let c='cd',dis=false,st='tersedia';
+  if(iso<today){c+=' p';dis=true;st='sudah lewat'}else if(blocked.has(iso)){c+=' x';dis=true;st='tidak tersedia'}else if(iso>maxD){c+=' p';dis=true;st='belum dibuka'}
+  if(iso===today)c+=' t';const sel=(s&&iso===s)||(e&&iso===e);if(sel)c+=' s';else if(s&&e&&iso>s&&iso<e)c+=' r';
+  h+=`<button type="button" class="${c}" data-d="${iso}"${dis?' disabled':''} aria-label="${d} ${title}, ${st}" aria-pressed="${!!sel}">${d}</button>`}
+ el.innerHTML=h+'</div>';$('drs_'+k).textContent=s?fmtDate(s):'—';$('dre_'+k).textContent=e?fmtDate(e):'—';$('avn_'+k).hidden=bState!=='fail'}
+function pick(q,iso,cal){const k=q.key,s=state[k],e=state[q.endKey];setErr(k,'');
+ if(!s||(s&&e)){state[k]=iso;state[q.endKey]=''}
+ else if(iso<s){state[k]=iso;state[q.endKey]=''}
+ else if(rangeBlocked(s,iso)){state[k]=iso;state[q.endKey]='';setErr(k,'Rentang itu mencakup tanggal yang tidak tersedia. Pilih tanggal mulai lagi.')}
+ else state[q.endKey]=iso;
+ renderCal(cal)}
 const state={};let curId=CFG.chapters[0].id,prevId=null,busy=false;
 const visible=()=>CFG.chapters.filter(c=>c.questions.length&&(!c.showIf||state[c.showIf.key]===c.showIf.equals));
 const steps=()=>visible().concat([{id:'review',title:'Konfirmasi',review:true}]);
@@ -92,6 +126,7 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 /* ---------- render ---------- */
 function fieldHtml(q){const k=esc(q.key),req=q.required?' <span class="req">*</span>':'';const common=`id="q_${k}" data-k="${k}" name="${k}"`+(q.maxLength?` maxlength="${q.maxLength}"`:'')+(q.autocomplete?` autocomplete="${q.autocomplete}"`:'');let inp='';
  if(q.type==='info')return `<div class="infoBox">${q.html}</div>`;
+ if(q.type==='daterange')return `<div class="field" id="fld_${k}"><div class="lbl">${esc(q.label)}${req}</div><div class="cal" id="q_${k}" data-cal="${k}" tabindex="-1"></div><div class="legend"><span><i style="background:#f1faf7;border:1px solid var(--line)"></i>Tersedia</span><span><i style="background:repeating-linear-gradient(135deg,#fde8ec,#fde8ec 3px,#fbd3db 3px,#fbd3db 6px)"></i>Tidak tersedia</span><span><i style="background:var(--teal)"></i>Dipilih</span></div><div class="drsum"><div><small>${esc(q.startLabel||'Mulai')}</small><b id="drs_${k}">—</b></div><div><small>${esc(q.endLabel||'Selesai')}</small><b id="dre_${k}">—</b></div></div>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}<p class="avnote" id="avn_${k}" hidden>Ketersediaan tanggal belum bisa dimuat. Tanggal dicek ulang saat pendaftaran dikirim.</p><p class="err" id="err_${k}" aria-live="polite"></p></div>`;
  if(q.type==='terms')return `<div class="field" id="fld_${k}"><div class="lbl">${esc(q.label)}${req}</div><div class="terms" id="q_${k}" data-terms="${k}" tabindex="0">${q.html}</div>${q.hint?`<p class="hint">${esc(q.hint)}</p>`:''}<p class="err" id="err_${k}" aria-live="polite"></p></div>`;
  if(q.type==='confirm')return `<div class="field" id="fld_${k}"><label class="chkline${q.requires?' dis':''}"><input type="checkbox" id="q_${k}" data-k="${k}" data-single="1"${q.requires?` data-req="${esc(q.requires)}" disabled`:''}><span>${esc(q.label)}</span></label><p class="err" id="err_${k}" aria-live="polite"></p></div>`;
  if(q.type==='choice'||q.type==='multi'){const m=q.type==='multi';inp=`<div class="opts${m?' chk':''}" role="${m?'group':'radiogroup'}">`+q.options.map(o=>`<label class="opt"><input type="${m?'checkbox':'radio'}" name="${k}" data-k="${k}" value="${esc(o.value)}"><span class="ci">${o.icon?`<span class="ic">${o.icon}</span>`:''}<b>${esc(o.label)}</b>${o.desc?`<small>${esc(o.desc)}</small>`:''}</span></label>`).join('')+'</div>'}
@@ -103,21 +138,21 @@ function build(){$('steps').innerHTML=CFG.chapters.filter(c=>c.questions.length)
 function stepper(){const s=steps(),i=idx();$('pfill').style.width=(s.length>1?i/(s.length-1)*100:0)+'%';$('stepper').innerHTML=s.map((c,n)=>`<li class="${n<i?'dn':n===i?'on':''}${n>i?' x':''}"><span class="n">${n<i?'✓':n+1}</span><span class="t">${esc(c.title)}</span></li>`).join('')}
 function lab(q,v){if(v==null||v==='')return '—';if(q.type==='date')return fmtDate(v);const o=q.options;const f=x=>{const m=o&&o.find(z=>z.value===x);return m?m.label:x};return Array.isArray(v)?v.map(f).join(', '):(q.type==='tel'?v:f(v))}
 function agreeRow(c){const a=vq(c).filter(q=>q.agree);if(!a.length)return '';const n=a.filter(q=>state[q.key]==='Ya').length;return `<li><span>Persetujuan Syarat &amp; Ketentuan</span><span>Disetujui (${n}/${a.length})</span></li>`}
-function renderReview(){$('rv').innerHTML=visible().map(c=>`<div class="rvh"><b>${esc(c.title)}</b><button type="button" data-go="${esc(c.id)}">Ubah</button></div><ul class="rv">${vq(c).filter(q=>!['info','terms','confirm'].includes(q.type)).map(q=>`<li><span>${esc(q.label)}</span><span>${esc(lab(q,state[q.key]))}</span></li>`).join('')}${agreeRow(c)}</ul>`).join('')}
+function renderReview(){$('rv').innerHTML=visible().map(c=>`<div class="rvh"><b>${esc(c.title)}</b><button type="button" data-go="${esc(c.id)}">Ubah</button></div><ul class="rv">${vq(c).filter(q=>!['info','terms','confirm'].includes(q.type)).map(q=>q.type==='daterange'?`<li><span>${esc(q.startLabel)}</span><span>${esc(fmtDate(state[q.key]))}</span></li><li><span>${esc(q.endLabel)}</span><span>${esc(fmtDate(state[q.endKey]))}</span></li>`:`<li><span>${esc(q.label)}</span><span>${esc(lab(q,state[q.key]))}</span></li>`).join('')}${agreeRow(c)}</ul>`).join('')}
 function show(){const s=steps(),i=idx(),cur=s[i];const pi=prevId==null?-1:s.findIndex(x=>x.id===prevId),dir=(pi<0||i>=pi)?'fwd':'back';
  document.querySelectorAll('.step').forEach(x=>{const on=x.dataset.id===curId,was=!reduce&&prevId!=null&&prevId!==curId&&x.dataset.id===prevId;x.classList.remove('lv-fwd','lv-back','in-fwd','in-back');
   if(on){x.classList.add('on');if(!reduce){x.classList.add('in-'+dir);let n=0;x.querySelectorAll('.sub,.field,.infoBox').forEach(f=>{f.style.setProperty('--n',n++)})}}
   else if(was){x.classList.add('on','lv-'+dir);clearTimeout(x._t);x._t=setTimeout(()=>{if(x.dataset.id!==curId)x.classList.remove('on','lv-fwd','lv-back')},330)}
   else{x.classList.remove('on')}});prevId=curId;
  const h=document.querySelector(`.step[data-id="${curId}"] .chno`);if(h)h.textContent=cur.review?'Langkah terakhir':'Chapter '+(i+1);
- stepper();$('back').hidden=i===0;$('next').textContent=cur.review?'Kirim Pendaftaran':'Lanjut →';if(cur.review)renderReview();$('ferr').textContent='';syncCond();document.querySelectorAll('.step.on .terms').forEach(checkTerms);unlock();
+ stepper();$('back').hidden=i===0;$('next').textContent=cur.review?'Kirim Pendaftaran':'Lanjut →';if(cur.review)renderReview();$('ferr').textContent='';syncCond();document.querySelectorAll('.step.on .terms').forEach(checkTerms);unlock();if(document.querySelector('.step.on .cal'))loadBlocked();
  window.scrollTo({top:0,behavior:'smooth'})}
 /* ---------- validation ---------- */
 const normTel=s=>{let d=String(s).replace(/[^\d+]/g,'');if(d[0]==='+')return '+'+d.slice(1).replace(/\D/g,'');d=d.replace(/\D/g,'');if(d[0]==='0')return '+62'+d.slice(1);if(d.startsWith('62'))return '+'+d;if(d[0]==='8')return '+62'+d;return '+'+d};
 const normIg=s=>String(s).trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[\/?#].*$/,'');
 function setErr(k,m){const f=$('fld_'+k),e=$('err_'+k);if(!f)return;f.classList.toggle('bad',!!m);e.textContent=m||''}
 function setInput(k,v){const i=$('q_'+k);if(i)i.value=v}
-function validate(ch){let first=null;vq(ch).forEach(q=>{if(q.type==='info')return;if(q.type==='confirm'&&q.requires&&state[q.requires]!=='Ya'){setErr(q.key,'');return}let v=state[q.key];if(typeof v==='string')v=v.trim();let nv=v;const empty=v==null||v===''||(Array.isArray(v)&&!v.length);let m='';
+function validate(ch){let first=null;vq(ch).forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){const s=state[q.key],e=state[q.endKey];let m='';if(!s||!e)m='Pilih tanggal mulai dan tanggal selesai di kalender.';else if(s<todayJ())m='Tanggal tidak boleh sebelum hari ini.';else if(e<s)m='Tanggal selesai tidak boleh sebelum tanggal mulai.';else if(bState==='ok'&&rangeBlocked(s,e))m='Ada tanggal yang tidak tersedia di rentang ini. Pilih tanggal lain.';setErr(q.key,m);if(m&&!first)first=q.key;return}if(q.type==='confirm'&&q.requires&&state[q.requires]!=='Ya'){setErr(q.key,'');return}let v=state[q.key];if(typeof v==='string')v=v.trim();let nv=v;const empty=v==null||v===''||(Array.isArray(v)&&!v.length);let m='';
  if(q.required&&empty)m=q.type==='terms'?'Baca syarat & ketentuan sampai bawah dulu.':q.type==='confirm'?'Centang untuk melanjutkan.':(q.type==='choice'||q.type==='multi'||q.type==='select')?'Silakan pilih salah satu.':'Wajib diisi.';
  else if(!empty){if(q.type==='tel'){const n=normTel(v);if(!/^\+\d{8,16}$/.test(n))m='Nomor belum valid. Contoh: 0812 3456 7890';else{nv=n;setInput(q.key,n)}}
   else if(q.type==='email'){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))m='Format email belum benar.'}
@@ -137,25 +172,29 @@ function checkTerms(el){const k=el.dataset.terms;if(state[k]==='Ya'||!el.clientH
 function unlock(){document.querySelectorAll('input[data-req]').forEach(i=>{const ok=state[i.dataset.req]==='Ya';i.disabled=!ok;i.closest('.chkline').classList.toggle('dis',!ok)})}
 $('steps').addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('terms'))checkTerms(e.target)},true);
 $('steps').addEventListener('click',e=>{const d=e.target;if(d.type==='date'&&d.showPicker){try{d.showPicker()}catch(_){}}});
-$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){curId=b.dataset.go;show()}});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){curId=b.dataset.go;show();return}
+ const cal=e.target.closest('.cal[data-cal]');if(!cal)return;const k=cal.dataset.cal,q=QM[k],nav=e.target.closest('[data-nav]'),cd=e.target.closest('.cd[data-d]');
+ if(nav){const v=calView[k];let m=v.m+ +nav.dataset.nav,y=v.y;if(m<0){m=11;y--}if(m>11){m=0;y++}calView[k]={y,m};renderCal(cal);return}
+ if(cd&&!cd.disabled)pick(q,cd.dataset.d,cal)});
 $('steps').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'&&e.target.type!=='checkbox'){e.preventDefault();$('f').requestSubmit()}});
 $('back').onclick=()=>{const s=steps(),i=idx();if(i>0){curId=s[i-1].id;show()}};
 $('f').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const s=steps(),i=idx(),cur=s[i];
  if(!cur.review){if(!validate(cur))return;curId=steps()[i+1].id;show();return}
  for(const c of visible())if(!validate(c)){curId=c.id;show();return}
+ if(allQ().some(q=>q.type==='daterange')){await loadBlocked();for(const c of visible())if(!validate(c)){curId=c.id;show();return}}
  if(!$('consent').checked){$('err_consent').textContent='Centang persetujuan untuk melanjutkan.';return}$('err_consent').textContent='';
  if($('hp').value){finish({full_name:state.full_name||'',rental_destination:state.rental_destination});return}
- const payload={answers:{}};allQ().forEach(q=>{if(q.type==='info')return;let v=state[q.key];if(typeof v==='string')v=v.trim();if(q.col){payload[q.col]=v}else if(v!=null&&v!==''){const o=q.options;payload.answers[q.key]=o?(Array.isArray(v)?v.map(x=>(o.find(z=>z.value===x)||{label:x}).label):(o.find(z=>z.value===v)||{label:v}).label):v}});
+ const payload={answers:{}};allQ().forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){payload.answers[q.key]=state[q.key];payload.answers[q.endKey]=state[q.endKey];return}let v=state[q.key];if(typeof v==='string')v=v.trim();if(q.col){payload[q.col]=v}else if(v!=null&&v!==''){const o=q.options;payload.answers[q.key]=o?(Array.isArray(v)?v.map(x=>(o.find(z=>z.value===x)||{label:x}).label):(o.find(z=>z.value===v)||{label:v}).label):v}});
  visible().forEach(c=>{if(c.meta)Object.assign(payload.answers,c.meta)});if(allQ().some(q=>q.agree))payload.answers.agreed_at=new Date().toISOString();
  busy=true;$('next').disabled=true;$('next').textContent='Mengirim…';$('ferr').textContent='';
  try{if(sb){const {error}=await sb.from('registrations').insert(payload);if(error)throw error}
   else{const a=JSON.parse(localStorage.getItem('ps_demo_regs')||'[]');a.unshift(Object.assign({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),created_at:new Date().toISOString()},payload));localStorage.setItem('ps_demo_regs',JSON.stringify(a))}
   finish(payload)}
- catch(err){console.error(err);$('ferr').textContent=(err&&err.message&&/fetch|network/i.test(err.message))?'Tidak ada koneksi internet. Coba lagi ya.':'Maaf, pendaftaran gagal terkirim. Coba lagi sebentar lagi atau hubungi kami lewat WhatsApp.';$('next').disabled=false;$('next').textContent='Kirim Pendaftaran'}
+ catch(err){console.error(err);if(err&&err.message&&/tidak tersedia/i.test(err.message)){const dc=visible().find(c=>c.questions.some(q=>q.type==='daterange'));await loadBlocked();if(dc){curId=dc.id;show();setErr(dc.questions.find(q=>q.type==='daterange').key,'Tanggal yang kamu pilih baru saja tidak tersedia. Silakan pilih tanggal lain.')}$('next').disabled=false;return}$('ferr').textContent=(err&&err.message&&/fetch|network/i.test(err.message))?'Tidak ada koneksi internet. Coba lagi ya.':'Maaf, pendaftaran gagal terkirim. Coba lagi sebentar lagi atau hubungi kami lewat WhatsApp.';$('next').disabled=false;$('next').textContent='Kirim Pendaftaran'}
  finally{busy=false}});
 function finish(p){const d=p.rental_destination==='international'?'Luar Negeri':'Dalam Negeri';$('stepper').hidden=true;$('pbar').hidden=true;const sw=()=>{$('f').hidden=true;$('done').hidden=false;$('done').classList.add('rise')};if(reduce)sw();else{$('f').classList.add('fx');setTimeout(sw,320)}
  $('doneTxt').textContent=`Terima kasih, ${p.full_name}! Pendaftaran sewa ${d} kamu sudah kami terima.`;
  $('waBtn').href=`https://wa.me/${PS.WHATSAPP}?text=`+encodeURIComponent(`Halo Pocket Story! Saya ${p.full_name} baru saja mendaftar sewa DJI Osmo Pocket 3 (${d}). Mohon konfirmasinya ya.`);window.scrollTo({top:0,behavior:'smooth'})}
-build();show();
+build();renderCals();show();loadBlocked();
 })();
 </script></body></html>
