@@ -19,7 +19,7 @@
                info (display-only html) | terms (must scroll to bottom) | confirm (one checkbox)
      showIf    (per question, optional) { key:'other_key', equals:'value' }
      min:'today' / minFrom:'other_date_key'   limits for date questions
-     daterange  calendar with availability (start = key, end = endKey; unavailable dates come from the admin calendar)
+     daterange  calendar with availability (start = key, end = endKey, duration auto-saved to durationKey, durationNote shown under it; unavailable dates come from the admin calendar)
      requires:'tnc_read'  confirm stays locked until that terms box was read
      agree:true / hideInTable:true   admin groups these in one 'Persetujuan T&C' column
      options   [{value,label,desc,icon}]  for select / choice / multi
@@ -47,8 +47,7 @@ window.FORM_CONFIG = {
     { id:'dom_details', title:'Detail Sewa', subtitle:'Kapan dan untuk apa kamu menyewa kamera?',
       showIf:{key:'rental_destination', equals:'domestic'},
       questions:[
-        {key:'rental_duration', label:'Durasi Sewa', type:'select', required:true, hint:'Lebih dari 7 hari? Pilih "Lebih dari 7 hari" dan komunikasikan langsung dengan owner.', options:[{value:'1', label:'1 Hari'},{value:'2', label:'2 Hari'},{value:'3', label:'3 Hari'},{value:'4', label:'4 Hari'},{value:'5', label:'5 Hari'},{value:'6', label:'6 Hari'},{value:'7', label:'7 Hari'},{value:'more', label:'Lebih dari 7 hari'}]},
-        {key:'rental_start_date', endKey:'rental_end_date', startLabel:'Tanggal Mulai Sewa', endLabel:'Tanggal Selesai Sewa', label:'Pilih Tanggal Sewa', type:'daterange', required:true, hint:'Untuk pemesanan H-2 sebelum tanggal yang mau dipilih. Tanggal bergaris merah sudah tidak tersedia.'},
+        {key:'rental_start_date', endKey:'rental_end_date', startLabel:'Tanggal Mulai Sewa', endLabel:'Tanggal Selesai Sewa', label:'Pilih Tanggal Sewa', durationKey:'rental_duration', durationLabel:'Durasi Sewa', durationNote:'Durasi sudah termasuk hari pengambilan unit dan hari pengembalian. Pengembalian paling lambat pukul 23.00 (11:00 PM) pada tanggal selesai sewa.', type:'daterange', required:true, hint:'Untuk pemesanan H-2 sebelum tanggal yang mau dipilih. Tanggal bergaris merah sudah tidak tersedia. Sewa lebih dari 7 hari? Komunikasikan langsung dengan owner. Durasi dihitung otomatis dari tanggal yang kamu pilih.'},
         {key:'rental_purpose', label:'Keperluan Sewa', type:'select', required:true, options:[{value:'liburan', label:'Liburan'},{value:'konser', label:'Konser'},{value:'acara', label:'Acara Spesial'},{value:'vlog', label:'Vlog Harian'},{value:'konten', label:'Konten / Content Creation'},{value:'other', label:'Lainnya'}]},
         {key:'rental_purpose_other', label:'Sebutkan keperluan lainnya', type:'text', required:true, maxLength:120, showIf:{key:'rental_purpose', equals:'other'}}
       ]},
