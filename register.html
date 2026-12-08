@@ -90,7 +90,7 @@
 const CFG=window.FORM_CONFIG,PS=window.PS_CONFIG,$=id=>document.getElementById(id);
 const hasLib=!!(window.supabase&&window.supabase.createClient);
 const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(PS.SUPABASE_URL||'')&&!/YOUR/i.test(PS.SUPABASE_ANON_KEY||'');
-const sb=(configured&&hasLib)?window.supabase.createClient(PS.SUPABASE_URL,PS.SUPABASE_ANON_KEY):null;
+const sb=(configured&&hasLib)?window.supabase.createClient(PS.SUPABASE_URL,PS.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
 if(!sb){const d=$('demo');d.hidden=false;d.innerHTML=configured?'⚠️ Library Supabase gagal dimuat (cek koneksi internet). Pendaftaran belum bisa dikirim.':'🧪 <b>Mode demo:</b> data hanya disimpan di browser ini. Isi <code>supabase-config.js</code> agar tersimpan di Supabase.'}
 $('y').textContent=new Date().getFullYear();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -193,7 +193,7 @@ $('f').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;con
  try{if(sb){const {error}=await sb.from('registrations').insert(payload);if(error)throw error}
   else{const a=JSON.parse(localStorage.getItem('ps_demo_regs')||'[]');a.unshift(Object.assign({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())),created_at:new Date().toISOString()},payload));localStorage.setItem('ps_demo_regs',JSON.stringify(a))}
   finish(payload)}
- catch(err){console.error(err);if(err&&err.message&&/tidak tersedia/i.test(err.message)){const dc=visible().find(c=>c.questions.some(q=>q.type==='daterange'));await loadBlocked();if(dc){curId=dc.id;show();setErr(dc.questions.find(q=>q.type==='daterange').key,'Tanggal yang kamu pilih baru saja tidak tersedia. Silakan pilih tanggal lain.')}$('next').disabled=false;return}$('ferr').textContent=(err&&err.message&&/fetch|network/i.test(err.message))?'Tidak ada koneksi internet. Coba lagi ya.':'Maaf, pendaftaran gagal terkirim. Coba lagi sebentar lagi atau hubungi kami lewat WhatsApp.';$('next').disabled=false;$('next').textContent='Kirim Pendaftaran'}
+ catch(err){console.error(err);if(err&&err.message&&/tidak tersedia/i.test(err.message)){const dc=visible().find(c=>c.questions.some(q=>q.type==='daterange'));await loadBlocked();if(dc){curId=dc.id;show();setErr(dc.questions.find(q=>q.type==='daterange').key,'Tanggal yang kamu pilih baru saja tidak tersedia. Silakan pilih tanggal lain.')}$('next').disabled=false;return}$('ferr').textContent=(err&&err.message&&/fetch|network/i.test(err.message))?'Tidak ada koneksi internet. Coba lagi ya.':'Maaf, pendaftaran gagal terkirim. Coba lagi sebentar lagi atau hubungi kami lewat WhatsApp.';{const m0=$('ferr').textContent;$('ferr').innerHTML=esc(m0)+'<br><small style="font-weight:400;color:var(--muted)">Detail teknis: '+esc([err&&err.code,err&&err.message].filter(Boolean).join(' — ')||'tidak diketahui')+'</small>'}$('next').disabled=false;$('next').textContent='Kirim Pendaftaran'}
  finally{busy=false}});
 function finish(p){const d=p.rental_destination==='international'?'Luar Negeri':'Dalam Negeri';$('stepper').hidden=true;$('pbar').hidden=true;const sw=()=>{$('f').hidden=true;$('done').hidden=false;$('done').classList.add('rise')};if(reduce)sw();else{$('f').classList.add('fx');setTimeout(sw,320)}
  $('doneTxt').textContent=`Terima kasih, ${p.full_name}! Pendaftaran sewa ${d} kamu sudah kami terima.`;
