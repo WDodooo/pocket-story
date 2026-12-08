@@ -31,6 +31,19 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
 .mod:not([hidden]){animation:mfade .25s ease}.mod:not([hidden]) .box{animation:mpop .4s cubic-bezier(.2,1.3,.4,1)}.menu:not([hidden]){animation:mpop .22s cubic-bezier(.2,1.3,.4,1);transform-origin:top right}
 @keyframes mfade{from{opacity:0}}@keyframes mpop{from{opacity:0;transform:translateY(14px) scale(.94)}}
 @media(prefers-reduced-motion:reduce){.stat,#tb tr,.mod .box{animation:none!important}}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);padding:5px;border-radius:999px;width:fit-content;margin:26px 0 0;box-shadow:var(--shadow)}.tab{border:0;background:none;font:600 .9rem Inter;padding:10px 22px;border-radius:999px;color:var(--muted);cursor:pointer;transition:.25s}.tab.on{background:var(--teal);color:#fff}
+#tabReg:not([hidden]),#tabCal:not([hidden]){animation:pgin .5s cubic-bezier(.2,.8,.2,1)}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:20px;margin-top:20px;align-items:start}@media(max-width:860px){.cgrid{grid-template-columns:1fr}}
+.cbox{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.calh b{font:600 1.3rem Fraunces,serif;text-transform:capitalize}.calh button{width:40px;height:40px;border-radius:50%;border:1.6px solid var(--line);background:#fff;font-size:1.2rem;cursor:pointer;color:var(--teal2)}.calh button:hover{background:var(--soft)}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.calw span{text-align:center;font-size:.74rem;font-weight:600;color:var(--muted)}
+.cd{position:relative;aspect-ratio:1;border:2px solid transparent;border-radius:14px;background:#f1faf7;font:600 .95rem Inter;color:var(--ink);cursor:pointer;transition:.15s;padding:0}.cd.empty{visibility:hidden}.cd:hover{background:var(--soft);transform:scale(1.06)}
+.cd.un{background:repeating-linear-gradient(135deg,#fde8ec,#fde8ec 4px,#fbd3db 4px,#fbd3db 8px);color:#b04a5e}.cd.past{opacity:.45}.cd.tod{border-color:var(--teal)}
+.cd.sel{background:var(--teal);color:#fff;box-shadow:0 5px 12px rgba(14,156,140,.4)}.cd.sel.un{background:#c2445b;color:#fff}
+.cd .bg{position:absolute;top:3px;right:4px;min-width:17px;height:17px;border-radius:9px;background:#ffd96b;color:#143a37;font:700 .65rem/17px Inter;font-style:normal;text-align:center;padding:0 4px}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.78rem;color:var(--muted)}.lgd i{display:inline-block;width:14px;height:14px;border-radius:5px;vertical-align:-2px;margin-right:6px}
+.cbox h3{font-size:1.2rem;margin-bottom:10px}.cbox label{display:block;font-size:.8rem;font-weight:600;margin:12px 0 5px}.cbox .in{width:100%}.cbox .row{margin-top:14px}
+.who{margin:12px 0 0;padding:0;list-style:none;font-size:.85rem;max-height:160px;overflow:auto}.who li{padding:5px 0;border-bottom:1px dashed var(--line)}
 .badge-demo{font-size:.75rem;background:#fff3cf;border:1px dashed #d9b64a;border-radius:99px;padding:4px 12px}
 </style></head><body>
 <section id="loginV" hidden><div class="wrap"><div class="panel login">
@@ -44,7 +57,8 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
 <header class="top"><div class="wrap nav"><a class="logo" href="index.html"><img src="logo.png" alt="" width="44" height="44"><span>Admin</span></a>
  <div style="display:flex;gap:10px;align-items:center"><span class="badge-demo" id="demoB" hidden>Mode demo</span><span id="who" style="font-size:.85rem;color:var(--muted)"></span><button class="btn ghost sm" id="out">Keluar</button></div></div></header>
 <main class="wrap" style="padding-bottom:60px">
- <h1 style="font-size:2rem;margin-top:30px">Data Pendaftaran</h1>
+ <div class="tabs" id="tabs"><button class="tab on" data-t="reg">Pendaftaran</button><button class="tab" data-t="cal">Kalender Ketersediaan</button></div>
+<div id="tabReg"><h1 style="font-size:2rem;margin-top:26px">Data Pendaftaran</h1>
  <div class="stats"><div class="stat"><small>Total</small><b id="s0">0</b></div><div class="stat"><small>Dalam Negeri</small><b id="s1">0</b></div><div class="stat"><small>Luar Negeri</small><b id="s2">0</b></div><div class="stat"><small>Hari ini</small><b id="s3">0</b></div></div>
  <div class="bar">
   <input class="in grow" id="q" type="search" placeholder="Cari nama, WhatsApp, IG, email…">
@@ -57,6 +71,15 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
  <div id="demoBar" class="bar" hidden><button class="btn ghost sm" id="seed">+ Isi data contoh</button><button class="btn danger sm" id="clr">Hapus data demo</button></div>
  <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table><div class="empty" id="em0" hidden>Belum ada data yang cocok.</div></div>
  <div class="pg"><span id="info"></span><span><button class="btn ghost sm" id="pv">←</button> <b id="pn" style="margin:0 8px"></b> <button class="btn ghost sm" id="nx">→</button></span></div>
+</div>
+<div id="tabCal" hidden><h1 style="font-size:2rem;margin-top:26px">Kalender Ketersediaan</h1><p style="color:var(--muted);margin:6px 0 0">Klik tanggal untuk memilih (Shift+klik untuk rentang), lalu tandai tersedia atau tidak tersedia. Pelanggan langsung melihat perubahannya di form pendaftaran.</p>
+ <div class="cgrid"><div class="cbox"><div class="calh"><button id="cPrev" aria-label="Bulan sebelumnya">‹</button><b id="cTitle"></b><button id="cNext" aria-label="Bulan berikutnya">›</button></div><div class="calw"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div><div class="calg" id="cGrid"></div>
+  <div class="lgd"><span><i style="background:#f1faf7;border:1px solid var(--line)"></i>Tersedia</span><span><i style="background:repeating-linear-gradient(135deg,#fde8ec,#fde8ec 3px,#fbd3db 3px,#fbd3db 6px)"></i>Tidak tersedia</span><span><i style="background:var(--teal)"></i>Dipilih</span><span><i style="background:#ffd96b"></i>Jumlah pendaftar di tanggal itu</span></div></div>
+ <div class="cbox"><h3>Atur tanggal</h3><div id="cInfo" style="color:var(--muted);font-size:.9rem">Belum ada tanggal dipilih.</div>
+  <label for="cNote">Catatan (opsional, hanya admin yang lihat)</label><input class="in" id="cNote" maxlength="120" placeholder="mis. Sudah dipesan Rina / unit servis">
+  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn danger sm" id="cBlock">🔒 Tidak tersedia</button><button class="btn primary sm" id="cFree">✓ Tersedia</button><button class="btn ghost sm" id="cClear">Batal pilih</button></div>
+  <label>Pilih rentang cepat</label><div style="display:flex;gap:8px"><input class="in" type="date" id="cFrom"><input class="in" type="date" id="cTo"></div><button class="btn ghost sm" id="cRange" style="margin-top:10px">Pilih rentang</button>
+  <label>Pendaftar di tanggal terpilih</label><ul class="who" id="cWho"><li style="color:var(--muted)">—</li></ul></div></div></div>
 </main></section>
 <div class="mod" id="mod" hidden><div class="box" id="box"></div></div>
 <div class="toast" id="toast"></div>
@@ -75,7 +98,7 @@ const demo=!configured;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const BASE=[['created_at','Tanggal'],['full_name','Nama Lengkap'],['whatsapp','WhatsApp'],['instagram','Instagram'],['email','Email'],['domicile','Domisili'],['rental_destination','Tujuan Sewa']];
 const DEST={domestic:'Dalam Negeri',international:'Luar Negeri'},PER=15;
-const QL={},QT={},HID=new Set(['tnc_version']),AGR=[],META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree)AGR.push(q.key)}));
+const QL={},QT={},HID=new Set(['tnc_version']),AGR=[],META={agreed_at:'Waktu Persetujuan',tnc_version:'Versi T&C'};CFG.chapters.forEach(c=>c.questions.forEach(q=>{if(q.type==='info')return;if(q.type==='daterange'){QL[q.key]=q.startLabel;QT[q.key]='date';QL[q.endKey]=q.endLabel;QT[q.endKey]='date';return}QL[q.key]=q.label;QT[q.key]=q.type;if(q.hideInTable)HID.add(q.key);if(q.agree)AGR.push(q.key)}));
 const fmtD=v=>new Date(v+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 let rows=[],flt=[],cols=BASE,page=1;
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),3400)}
@@ -99,7 +122,7 @@ $('out').onclick=async()=>{if(sb)await sb.auth.signOut();location.reload()};
 async function load(){
  if(demo){rows=JSON.parse(localStorage.getItem('ps_demo_regs')||'[]')}
  else{const {data,error}=await sb.from('registrations').select('*').order('created_at',{ascending:false}).limit(5000);if(error){toast('Gagal memuat data: '+error.message);return}rows=data||[]}
- buildCols();apply()}
+ buildCols();apply();loadBlocked()}
 $('rf').onclick=()=>load().then(()=>toast('Data dimuat ulang'));
 /* ---------- filter / table ---------- */
 function apply(){const q=$('q').value.trim().toLowerCase(),fd=$('fd').value,a=$('d1').value,b=$('d2').value;
@@ -119,8 +142,9 @@ $('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr)detai
 /* ---------- detail ---------- */
 function detail(id){const r=rows.find(x=>String(x.id)===id);if(!r)return;const wa=String(r.whatsapp||'').replace(/\D/g,'');
  $('box').innerHTML=`<h3>${esc(r.full_name)}</h3><span class="bd ${r.rental_destination==='domestic'?'d':'i'}">${esc(DEST[r.rental_destination]||'')}</span><dl>${cols.concat([...HID].filter(k=>(r.answers||{})[k]!=null).map(k=>[k,QL[k]||META[k]||k])).map(c=>`<dt>${esc(c[1])}</dt><dd>${esc(val(r,c[0]))||'—'}</dd>`).join('')}</dl>
- <div class="row"><a class="btn primary sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(r.instagram||'')}">Instagram</a><a class="btn ghost sm" href="mailto:${esc(r.email)}">Email</a><span class="sp"></span><button class="btn danger sm" id="del">Hapus</button><button class="btn ghost sm" id="cl">Tutup</button></div>`;
+ <div class="row"><a class="btn primary sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">WhatsApp</a><a class="btn ghost sm" target="_blank" rel="noopener" href="https://instagram.com/${encodeURIComponent(r.instagram||'')}">Instagram</a><a class="btn ghost sm" href="mailto:${esc(r.email)}">Email</a>${(r.answers||{}).rental_start_date&&(r.answers||{}).rental_end_date?'<button class="btn ghost sm" id="blk">🔒 Tutup tanggalnya</button>':''}<span class="sp"></span><button class="btn danger sm" id="del">Hapus</button><button class="btn ghost sm" id="cl">Tutup</button></div>`;
  $('mod').hidden=false;$('cl').onclick=()=>$('mod').hidden=true;
+ if($('blk'))$('blk').onclick=async()=>{const a=r.answers,days=rangeDays(a.rental_start_date,a.rental_end_date);if(await setBlocked(days,r.full_name)){toast(days.length+' tanggal ditandai tidak tersedia');$('mod').hidden=true}};
  $('del').onclick=async()=>{if(!confirm('Hapus pendaftaran '+r.full_name+'? Tindakan ini tidak bisa dibatalkan.'))return;
   if(demo){localStorage.setItem('ps_demo_regs',JSON.stringify(rows.filter(x=>x!==r)))}
   else{const {data,error}=await sb.from('registrations').delete().eq('id',r.id).select();if(error||!data||!data.length){toast('Gagal menghapus.');return}}
@@ -146,6 +170,36 @@ $('seed').onclick=()=>{const n=['Ayu Lestari','Budi Santoso','Citra Dewi','Dimas
  for(let i=0;i<12;i++){const nm=n[i%n.length],d=i%3===0?'international':'domestic';a.unshift({id:'demo'+Date.now()+i,created_at:new Date(Date.now()-i*86400000*.7).toISOString(),full_name:nm+(i>7?' '+(i-7):''),whatsapp:'+62812'+String(1000000+i*7919),instagram:nm.split(' ')[0].toLowerCase()+'_'+i,email:nm.split(' ')[0].toLowerCase()+i+'@mail.com',domicile:c[i%c.length],rental_destination:d,answers:{}})}
  localStorage.setItem('ps_demo_regs',JSON.stringify(a));load()};
 $('clr').onclick=()=>{if(confirm('Hapus semua data demo?')){localStorage.removeItem('ps_demo_regs');load()}};
+/* ---------- availability calendar ---------- */
+const tp=day(new Date()).split('-');let cm={y:+tp[0],m:+tp[1]-1},blocked=new Map(),cov=new Map(),sel=new Set(),lastC=null;
+const iso=(y,m,d)=>`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+const addD=(s,n)=>{const d=new Date(s+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+function rangeDays(a,b){const o=[];let d=a,n=0;while(d<=b&&n++<400){o.push(d);d=addD(d,1)}return o}
+async function loadBlocked(){if(demo){blocked=new Map(Object.entries(JSON.parse(localStorage.getItem('ps_demo_blocked')||'{}')))}
+ else{const {data,error}=await sb.from('blocked_dates').select('day,note').limit(5000);if(error){toast('Gagal memuat kalender: '+error.message+' (sudah menjalankan availability.sql?)');return}blocked=new Map((data||[]).map(r=>[r.day,r.note||'']))}
+ cov=new Map();rows.forEach(r=>{const a=r.answers||{};if(a.rental_start_date&&a.rental_end_date)rangeDays(a.rental_start_date,a.rental_end_date).forEach(k=>{if(!cov.has(k))cov.set(k,[]);cov.get(k).push(r.full_name)})});renderCal()}
+function renderCal(){const f=new Date(Date.UTC(cm.y,cm.m,1)),off=(f.getUTCDay()+6)%7,dim=new Date(Date.UTC(cm.y,cm.m+1,0)).getUTCDate(),td=day(new Date());
+ $('cTitle').textContent=f.toLocaleDateString('id-ID',{month:'long',year:'numeric',timeZone:'UTC'});let h='';for(let i=0;i<off;i++)h+='<span class="cd empty"></span>';
+ for(let d=1;d<=dim;d++){const k=iso(cm.y,cm.m,d),c=['cd'];if(blocked.has(k))c.push('un');if(sel.has(k))c.push('sel');if(k<td)c.push('past');if(k===td)c.push('tod');const n=(cov.get(k)||[]).length;
+  h+=`<button class="${c.join(' ')}" data-d="${k}" title="${esc(blocked.get(k)||'')}">${d}${n?`<i class="bg">${n}</i>`:''}</button>`}
+ $('cGrid').innerHTML=h;const n=sel.size;$('cInfo').textContent=n?`${n} tanggal dipilih (${[...sel].sort()[0]}${n>1?' … '+[...sel].sort()[n-1]:''})`:'Belum ada tanggal dipilih.';
+ const w=new Set();sel.forEach(k=>(cov.get(k)||[]).forEach(x=>w.add(x)));$('cWho').innerHTML=w.size?[...w].slice(0,30).map(x=>`<li>${esc(x)}</li>`).join(''):'<li style="color:var(--muted)">—</li>'}
+$('cGrid').addEventListener('click',e=>{const b=e.target.closest('.cd[data-d]');if(!b)return;const k=b.dataset.d;
+ if(e.shiftKey&&lastC){const [a,z]=[lastC,k].sort();rangeDays(a,z).forEach(x=>sel.add(x))}else{sel.has(k)?sel.delete(k):sel.add(k)}lastC=k;renderCal()});
+$('cPrev').onclick=()=>{cm.m--;if(cm.m<0){cm.m=11;cm.y--}renderCal()};$('cNext').onclick=()=>{cm.m++;if(cm.m>11){cm.m=0;cm.y++}renderCal()};
+$('cClear').onclick=()=>{sel.clear();renderCal()};
+$('cRange').onclick=()=>{const a=$('cFrom').value,z=$('cTo').value;if(!a||!z||z<a){toast('Isi rentang tanggal dengan benar.');return}rangeDays(a,z).forEach(x=>sel.add(x));const p=a.split('-');cm={y:+p[0],m:+p[1]-1};renderCal()};
+async function setBlocked(days,note){if(!days.length)return false;
+ if(demo){const o=Object.fromEntries(blocked);days.forEach(d=>o[d]=note||'');localStorage.setItem('ps_demo_blocked',JSON.stringify(o))}
+ else{const {error}=await sb.from('blocked_dates').upsert(days.map(d=>({day:d,note:note||null})));if(error){toast('Gagal menyimpan: '+error.message);return false}}
+ await loadBlocked();return true}
+async function setFree(days){if(!days.length)return false;
+ if(demo){const o=Object.fromEntries(blocked);days.forEach(d=>delete o[d]);localStorage.setItem('ps_demo_blocked',JSON.stringify(o))}
+ else{const {error}=await sb.from('blocked_dates').delete().in('day',days);if(error){toast('Gagal menyimpan: '+error.message);return false}}
+ await loadBlocked();return true}
+$('cBlock').onclick=async()=>{if(!sel.size){toast('Pilih tanggal dulu.');return}const n=sel.size;if(await setBlocked([...sel],$('cNote').value.trim())){toast(n+' tanggal ditandai tidak tersedia');sel.clear();$('cNote').value='';renderCal()}};
+$('cFree').onclick=async()=>{if(!sel.size){toast('Pilih tanggal dulu.');return}const n=sel.size;if(await setFree([...sel])){toast(n+' tanggal ditandai tersedia');sel.clear();renderCal()}};
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('tabReg').hidden=b.dataset.t!=='reg';$('tabCal').hidden=b.dataset.t!=='cal';if(b.dataset.t==='cal')renderCal()});
 boot();
 })();
 </script></body></html>
