@@ -89,12 +89,12 @@ tbody tr{cursor:pointer;transition:.15s}tbody tr:hover{background:#fbf3d8}tbody 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="supabase-config.js"></script><script src="form-config.js"></script>
+<script>document.write('<script src="supabase-config.js?v='+Date.now()+'"><\/script><script src="form-config.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
 const PS=window.PS_CONFIG,CFG=window.FORM_CONFIG,$=id=>document.getElementById(id);
 const cfg=(()=>{const cl=v=>String(v||'').trim().replace(/^['"]+|['"]+$/g,'');const u0=cl(PS.SUPABASE_URL),k=cl(PS.SUPABASE_ANON_KEY);const m=u0.match(/^(https:\/\/[a-z0-9-]+\.supabase\.(?:co|in))(?:\/.*)?$/i);const kOk=k.length>30&&!/^YOUR-/i.test(k)&&!/\s/.test(k);
- const ph=/YOUR-PROJECT/i.test(u0);return{url:(m&&!ph)?m[1].toLowerCase():'',key:k,ok:!!m&&!ph&&kOk,why:(!m||ph)?((!u0||ph)?'Project URL di supabase-config.js belum diisi.':'Project URL tidak valid (harus seperti https://abcdxyz.supabase.co).'):(!kOk?'Anon key di supabase-config.js belum diisi atau tidak valid.':'')}})();
+ const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const ph=/YOUR-PROJECT/i.test(u0);const seen='Terbaca dari supabase-config.js &rarr; URL: '+h(u0||'(kosong)')+' · Key: '+(k?(/^YOUR-/i.test(k)?'(masih contoh)':'terisi, '+k.length+' karakter'):'(kosong)');return{seen,url:(m&&!ph)?m[1].toLowerCase():'',key:k,ok:!!m&&!ph&&kOk,why:(!m||ph)?((!u0||ph)?'Project URL di supabase-config.js belum diisi.':'Project URL tidak valid (harus seperti https://abcdxyz.supabase.co).'):(!kOk?'Anon key di supabase-config.js belum diisi atau tidak valid.':'')}})();
 const configured=cfg.ok;
 const sb=(configured&&window.supabase)?window.supabase.createClient(cfg.url,cfg.key):null;
 const demo=!configured;
@@ -116,7 +116,7 @@ async function boot(){
  const {data}=await sb.auth.getSession();if(data.session)await enter(data.session);else $('loginV').hidden=false}
 async function enter(session){const {data,error}=await sb.rpc('is_admin');if(error||data!==true){await sb.auth.signOut();$('appV').hidden=true;$('loginV').hidden=false;$('lerr').textContent=error?('Gagal memeriksa akses admin: '+error.message+' (sudah menjalankan setup.sql di Supabase?)'):'Akun ini bukan admin. Pastikan emailnya ada di tabel admins (lihat setup.sql).';return}
  $('who').textContent=session.user.email;showApp()}
-function showApp(m){$('loginV').hidden=true;$('appV').hidden=false;if(m==='demo'){$('demoB').hidden=false;$('demoBar').hidden=false;$('out').hidden=true;const n=$('demoN');n.hidden=false;n.innerHTML='<b>🧪 Mode demo: belum terhubung ke Supabase.</b> '+esc(cfg.why||'')+' Pendaftaran yang dikirim di mode demo hanya tersimpan di browser orang yang mengirim, jadi tidak muncul di halaman ini. Isi <code>supabase-config.js</code> dengan Project URL dan anon key, lalu muat ulang.'}load()}
+function showApp(m){$('loginV').hidden=true;$('appV').hidden=false;if(m==='demo'){$('demoB').hidden=false;$('demoBar').hidden=false;$('out').hidden=true;const n=$('demoN');n.hidden=false;n.innerHTML='<b>🧪 Mode demo: belum terhubung ke Supabase.</b> '+esc(cfg.why||'')+'<br><small>'+cfg.seen+'</small><br>Pendaftaran yang dikirim di mode demo hanya tersimpan di browser orang yang mengirim, jadi tidak muncul di halaman ini. Isi <code>supabase-config.js</code> dengan Project URL dan anon key, lalu muat ulang.'}load()}
 $('lf').addEventListener('submit',async e=>{e.preventDefault();$('lerr').textContent='';$('lbtn').disabled=true;
  if(!sb){$('lerr').textContent='Library Supabase belum termuat.';$('lbtn').disabled=false;return}
  const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});$('lbtn').disabled=false;
