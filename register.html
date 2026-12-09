@@ -84,16 +84,16 @@
 <div class="toast" id="toast"></div>
 <footer class="ft">© <span id="y"></span> Pocket Story · Your Moments, Our Gear, Your Story.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script><script src="form-config.js"></script>
+<script>document.write('<script src="supabase-config.js?v='+Date.now()+'"><\/script><script src="form-config.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 (function(){
 const CFG=window.FORM_CONFIG,PS=window.PS_CONFIG,$=id=>document.getElementById(id);
 const hasLib=!!(window.supabase&&window.supabase.createClient);
 const cfg=(()=>{const cl=v=>String(v||'').trim().replace(/^['"]+|['"]+$/g,'');const u0=cl(PS.SUPABASE_URL),k=cl(PS.SUPABASE_ANON_KEY);const m=u0.match(/^(https:\/\/[a-z0-9-]+\.supabase\.(?:co|in))(?:\/.*)?$/i);const kOk=k.length>30&&!/^YOUR-/i.test(k)&&!/\s/.test(k);
- const ph=/YOUR-PROJECT/i.test(u0);return{url:(m&&!ph)?m[1].toLowerCase():'',key:k,ok:!!m&&!ph&&kOk,why:(!m||ph)?((!u0||ph)?'Project URL di supabase-config.js belum diisi.':'Project URL tidak valid (harus seperti https://abcdxyz.supabase.co).'):(!kOk?'Anon key di supabase-config.js belum diisi atau tidak valid.':'')}})();
+ const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const ph=/YOUR-PROJECT/i.test(u0);const seen='Terbaca dari supabase-config.js &rarr; URL: '+h(u0||'(kosong)')+' · Key: '+(k?(/^YOUR-/i.test(k)?'(masih contoh)':'terisi, '+k.length+' karakter'):'(kosong)');return{seen,url:(m&&!ph)?m[1].toLowerCase():'',key:k,ok:!!m&&!ph&&kOk,why:(!m||ph)?((!u0||ph)?'Project URL di supabase-config.js belum diisi.':'Project URL tidak valid (harus seperti https://abcdxyz.supabase.co).'):(!kOk?'Anon key di supabase-config.js belum diisi atau tidak valid.':'')}})();
 const configured=cfg.ok;
 const sb=(configured&&hasLib)?window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}}):null;
-if(!sb){const d=$('demo');d.hidden=false;d.innerHTML=configured?'⚠️ Library Supabase gagal dimuat (cek koneksi internet). Pendaftaran belum bisa dikirim.':'🧪 <b>Mode demo:</b> data hanya disimpan di browser ini, belum online. '+cfg.why+' Isi <code>supabase-config.js</code> agar tersimpan di Supabase.'}
+if(!sb){const d=$('demo');d.hidden=false;d.innerHTML=configured?'⚠️ Library Supabase gagal dimuat (cek koneksi internet). Pendaftaran belum bisa dikirim.':'🧪 <b>Mode demo:</b> data hanya disimpan di browser ini, belum online. '+cfg.why+'<br><small>'+cfg.seen+'</small><br>Isi <code>supabase-config.js</code> agar tersimpan di Supabase.'}
 $('y').textContent=new Date().getFullYear();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const todayJ=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});const fmtDate=v=>v?new Date(v+'T00:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):'—';
